@@ -48,7 +48,7 @@ BASE_URL = "https://lichess.org"
 SCRIPT_DIR = Path(__file__).resolve().parent
 MIN_BASE_TIME_SECONDS = 120
 THREE_MINUTES_SECONDS = 180
-USER_AGENT = "NexMate/0.1.0 (homemade Python chess engine)"
+USER_AGENT = "NexMate/0.2.0 (homemade Python chess engine)"
 LOG_DIR = SCRIPT_DIR / "logs"
 
 
@@ -210,7 +210,7 @@ def _load_model_path() -> Path:
     if raw:
         path = Path(raw).expanduser()
     else:
-        versioned = SCRIPT_DIR / "models" / "nexmate-0.1.0.npz"
+        versioned = SCRIPT_DIR / "models" / "nexmate-0.2.0.npz"
         path = versioned if versioned.is_file() else SCRIPT_DIR / "net.npz"
     if not path.is_absolute():
         path = SCRIPT_DIR / path
