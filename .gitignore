@@ -8,3 +8,11 @@ engine.py
 __pycache__/
 *.py[cod]
 EOF/data/results/
+data/
+net.py
+# Private neural-network implementation
+/net.py
+/train.py
+
+# Local benchmark outputs
+/data/results/
