@@ -1,0 +1,252 @@
+{
+  "run_metadata": {
+    "run_id": "run-31-12-2026",
+    "created_at_utc": "2026-12-31T20:31:54.223062+00:00",
+    "project_root": "/Users/milo/CodeProjects_VS_and_AStudio/VS_code/LK0/NextMate",
+    "version_directory": "model-0/engine-v2/update-0",
+    "model_major": "0",
+    "engine_major": "2",
+    "update_number": "0",
+    "git_commit": "68afca2dfa2f1b568791d5ae3e40352b494f5427",
+    "python_version": "3.14.10 (v3.14.10:b703b2c5e70, Oct 25 2026, 14:17:53) [Clang 21.0.0 (clang-2100.1.1.101)]",
+    "python_chess_version": "2.1.0",
+    "checkpoint_path": "/Users/milo/CodeProjects_VS_and_AStudio/VS_code/LK0/NextMate/models/nexmate-0.2.0.npz",
+    "checkpoint_version": "0.2.0",
+    "checkpoint_sha256": "a14ecbfc138a02d86eea7ee6afb525763036ce90a79b3df09eb2e5fbbed7902c",
+    "engine_py_sha256": "e3d2f5c90c52f5ab5638c733c9ac3fe48846b07e39555797ab181ccc25cfc987",
+    "net_py_sha256": "09a02c2c947ff6801e0dbc971a8741d4ffe6681043a0a0a44c5176d51ce4fc5a",
+    "puzzle_pack_path": "/Users/milo/CodeProjects_VS_and_AStudio/VS_code/LK0/NextMate/data/lk0_puzzle_benchmark.jsonl",
+    "puzzle_pack_sha256": "3c5d86f90d6b0c987f06685a30bdf47e7a144071f38f3efb169d18aab87ab68c",
+    "puzzles_loaded": 10,
+    "depths": [
+      3,
+      4,
+      5
+    ],
+    "lichess_public_rating": {
+      "available": true,
+      "username": "LK0Chess",
+      "rating": 1424,
+      "games": 41,
+      "rating_deviation": 66,
+      "progress": -84,
+      "rating_system": "Glicko-2",
+      "time_control": "Blitz",
+      "source_url": "https://lichess.org/@/LK0Chess"
+    },
+    "model_data_policy": "Checkpoint is loaded locally. No weights or credentials are uploaded."
+  },
+  "puzzle_count": 10,
+  "depth_results": {
+    "3": {
+      "depth_plies": 3,
+      "checkpoint_path": "/Users/milo/CodeProjects_VS_and_AStudio/VS_code/LK0/NextMate/models/nexmate-0.2.0.npz",
+      "checkpoint_version": "0.2.0",
+      "puzzles_requested": 10,
+      "puzzles_evaluated": 10,
+      "puzzle_errors": 0,
+      "reference_first_move_matches": 8,
+      "reference_first_move_match_rate": 0.8,
+      "mean_time_ms": 56.107591692125425,
+      "median_time_ms": 55.247833486646414,
+      "categories": {
+        "checkmate_patterns": {
+          "total": 5,
+          "matches": 5,
+          "match_rate": 1.0,
+          "mean_time_ms": 55.02936678240076
+        },
+        "defensive_puzzles": {
+          "total": 3,
+          "matches": 1,
+          "match_rate": 0.3333333333333333,
+          "mean_time_ms": 47.38201402748624
+        },
+        "endgame_positions": {
+          "total": 4,
+          "matches": 4,
+          "match_rate": 1.0,
+          "mean_time_ms": 36.055927237612195
+        },
+        "forced_mate": {
+          "total": 3,
+          "matches": 3,
+          "match_rate": 1.0,
+          "mean_time_ms": 45.57206964818761
+        },
+        "tactical_motifs": {
+          "total": 3,
+          "matches": 3,
+          "match_rate": 1.0,
+          "mean_time_ms": 50.44087462980921
+        }
+      },
+      "rating_bands": {
+        "399-499": {
+          "total": 8,
+          "matches": 6,
+          "match_rate": 0.75
+        },
+        "500-599": {
+          "total": 2,
+          "matches": 2,
+          "match_rate": 1.0
+        }
+      },
+      "scoring_warning": "This is exact agreement with Lichess's stored reference first move. A mismatch is not conclusive proof of an incorrect move because alternative valid solutions may exist.",
+      "puzzle_elo_warning": "Puzzle ratings and reference-move match rates do not directly estimate chess-player Elo."
+    },
+    "4": {
+      "depth_plies": 4,
+      "checkpoint_path": "/Users/milo/CodeProjects_VS_and_AStudio/VS_code/LK0/NextMate/models/nexmate-0.2.0.npz",
+      "checkpoint_version": "0.2.0",
+      "puzzles_requested": 10,
+      "puzzles_evaluated": 10,
+      "puzzle_errors": 0,
+      "reference_first_move_matches": 10,
+      "reference_first_move_match_rate": 1.0,
+      "mean_time_ms": 304.502241598675,
+      "median_time_ms": 245.5977920035366,
+      "categories": {
+        "checkmate_patterns": {
+          "total": 5,
+          "matches": 5,
+          "match_rate": 1.0,
+          "mean_time_ms": 241.7626000009477
+        },
+        "defensive_puzzles": {
+          "total": 3,
+          "matches": 3,
+          "match_rate": 1.0,
+          "mean_time_ms": 365.34626366725814
+        },
+        "endgame_positions": {
+          "total": 4,
+          "matches": 4,
+          "match_rate": 1.0,
+          "mean_time_ms": 147.91189599782228
+        },
+        "forced_mate": {
+          "total": 3,
+          "matches": 3,
+          "match_rate": 1.0,
+          "mean_time_ms": 208.23459732734287
+        },
+        "tactical_motifs": {
+          "total": 3,
+          "matches": 3,
+          "match_rate": 1.0,
+          "mean_time_ms": 254.8232916548538
+        }
+      },
+      "rating_bands": {
+        "399-499": {
+          "total": 8,
+          "matches": 8,
+          "match_rate": 1.0
+        },
+        "500-599": {
+          "total": 2,
+          "matches": 2,
+          "match_rate": 1.0
+        }
+      },
+      "scoring_warning": "This is exact agreement with Lichess's stored reference first move. A mismatch is not conclusive proof of an incorrect move because alternative valid solutions may exist.",
+      "puzzle_elo_warning": "Puzzle ratings and reference-move match rates do not directly estimate chess-player Elo."
+    },
+    "5": {
+      "depth_plies": 5,
+      "checkpoint_path": "/Users/milo/CodeProjects_VS_and_AStudio/VS_code/LK0/NextMate/models/nexmate-0.2.0.npz",
+      "checkpoint_version": "0.2.0",
+      "puzzles_requested": 10,
+      "puzzles_evaluated": 10,
+      "puzzle_errors": 0,
+      "reference_first_move_matches": 9,
+      "reference_first_move_match_rate": 0.9,
+      "mean_time_ms": 923.9930542069487,
+      "median_time_ms": 882.452979509253,
+      "categories": {
+        "checkmate_patterns": {
+          "total": 5,
+          "matches": 5,
+          "match_rate": 1.0,
+          "mean_time_ms": 742.2396002104506
+        },
+        "defensive_puzzles": {
+          "total": 3,
+          "matches": 2,
+          "match_rate": 0.6666666666666666,
+          "mean_time_ms": 737.8066803406304
+        },
+        "endgame_positions": {
+          "total": 4,
+          "matches": 4,
+          "match_rate": 1.0,
+          "mean_time_ms": 509.0432292636251
+        },
+        "forced_mate": {
+          "total": 3,
+          "matches": 3,
+          "match_rate": 1.0,
+          "mean_time_ms": 860.9894166584127
+        },
+        "tactical_motifs": {
+          "total": 3,
+          "matches": 3,
+          "match_rate": 1.0,
+          "mean_time_ms": 1120.1717500031616
+        }
+      },
+      "rating_bands": {
+        "399-499": {
+          "total": 8,
+          "matches": 7,
+          "match_rate": 0.875
+        },
+        "500-599": {
+          "total": 2,
+          "matches": 2,
+          "match_rate": 1.0
+        }
+      },
+      "scoring_warning": "This is exact agreement with Lichess's stored reference first move. A mismatch is not conclusive proof of an incorrect move because alternative valid solutions may exist.",
+      "puzzle_elo_warning": "Puzzle ratings and reference-move match rates do not directly estimate chess-player Elo."
+    }
+  },
+  "depth_comparisons": {
+    "baseline_depth": 3,
+    "depth_comparisons": {
+      "4": {
+        "compared_to_depth": 3,
+        "puzzles_compared": 10,
+        "engine_move_changed_count": 2,
+        "reference_match_improved_count": 2,
+        "reference_match_regressed_count": 0,
+        "match_rate_delta": 0.19999999999999996
+      },
+      "5": {
+        "compared_to_depth": 3,
+        "puzzles_compared": 10,
+        "engine_move_changed_count": 1,
+        "reference_match_improved_count": 1,
+        "reference_match_regressed_count": 0,
+        "match_rate_delta": 0.09999999999999998
+      }
+    }
+  },
+  "player_rating_interpretation": {
+    "public_lichess_blitz_rating": {
+      "available": true,
+      "username": "LK0Chess",
+      "rating": 1424,
+      "games": 41,
+      "rating_deviation": 66,
+      "progress": -84,
+      "rating_system": "Glicko-2",
+      "time_control": "Blitz",
+      "source_url": "https://lichess.org/@/LK0Chess"
+    },
+    "puzzle_derived_elo_estimate": null,
+    "reason": "Puzzle first-move agreement is not calibrated to player Elo. Use the public Lichess Glicko-2 Blitz rating as the empirical online strength reference when available."
+  }
+}

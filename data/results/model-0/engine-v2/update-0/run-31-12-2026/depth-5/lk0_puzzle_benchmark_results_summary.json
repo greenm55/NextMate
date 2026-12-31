@@ -1,0 +1,58 @@
+{
+  "depth_plies": 5,
+  "checkpoint_path": "/Users/milo/CodeProjects_VS_and_AStudio/VS_code/LK0/NextMate/models/nexmate-0.2.0.npz",
+  "checkpoint_version": "0.2.0",
+  "puzzles_requested": 10,
+  "puzzles_evaluated": 10,
+  "puzzle_errors": 0,
+  "reference_first_move_matches": 9,
+  "reference_first_move_match_rate": 0.9,
+  "mean_time_ms": 923.9930542069487,
+  "median_time_ms": 882.452979509253,
+  "categories": {
+    "checkmate_patterns": {
+      "total": 5,
+      "matches": 5,
+      "match_rate": 1.0,
+      "mean_time_ms": 742.2396002104506
+    },
+    "defensive_puzzles": {
+      "total": 3,
+      "matches": 2,
+      "match_rate": 0.6666666666666666,
+      "mean_time_ms": 737.8066803406304
+    },
+    "endgame_positions": {
+      "total": 4,
+      "matches": 4,
+      "match_rate": 1.0,
+      "mean_time_ms": 509.0432292636251
+    },
+    "forced_mate": {
+      "total": 3,
+      "matches": 3,
+      "match_rate": 1.0,
+      "mean_time_ms": 860.9894166584127
+    },
+    "tactical_motifs": {
+      "total": 3,
+      "matches": 3,
+      "match_rate": 1.0,
+      "mean_time_ms": 1120.1717500031616
+    }
+  },
+  "rating_bands": {
+    "399-499": {
+      "total": 8,
+      "matches": 7,
+      "match_rate": 0.875
+    },
+    "500-599": {
+      "total": 2,
+      "matches": 2,
+      "match_rate": 1.0
+    }
+  },
+  "scoring_warning": "This is exact agreement with Lichess's stored reference first move. A mismatch is not conclusive proof of an incorrect move because alternative valid solutions may exist.",
+  "puzzle_elo_warning": "Puzzle ratings and reference-move match rates do not directly estimate chess-player Elo."
+}
