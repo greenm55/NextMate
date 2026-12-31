@@ -4,19 +4,24 @@ Run LK0's complete puzzle benchmark suite in one command.
 
 Defaults:
 - Uses NextMate/data/lk0_puzzle_benchmark.jsonl
-- Automatically selects the highest semantic-versioned .npz checkpoint found
-  in the NextMate project (e.g. 0.2.0 beats 0.1.3)
-- Runs depths 3, 4, and 5
-- Writes a timestamped, non-overwriting run folder under:
-  data/results/engine-v1/
+- Automatically selects the highest semantic-versioned .npz checkpoint
+- Runs search depths 3, 4, and 5
+- Defaults to engine version 0.2.1
+- Writes timestamped, non-overwriting benchmark results
+
+Version directory layout:
+    checkpoint version -> model major
+    engine version     -> engine major and update
+
+Example:
+    checkpoint 0.2.0 + engine 0.2.1
+    -> data/results/model-0/engine-v2/update-1/
 
 The script loads checkpoints locally. It never uploads model data, calls the
 Lichess Bot API, or needs an API token. It optionally reads the public
-LK0Chess profile once to report the current Lichess Blitz Glicko-2 rating.
+LK0Chess profile to report the current Lichess Blitz Glicko-2 rating.
 
-Important: puzzle match rate is not a valid conversion to chess-player Elo.
-The report therefore gives the actual public Lichess Blitz rating when
-available and explicitly declines to invent a puzzle-derived Elo estimate.
+Puzzle match rate is not a valid conversion to chess-player Elo.
 """
 
 from __future__ import annotations
@@ -56,12 +61,19 @@ except ImportError as exc:
 
 
 DEFAULT_DEPTHS = (3, 4, 5)
+DEFAULT_ENGINE_VERSION = "0.2.1"
 DEFAULT_LICHESS_USER = "LK0Chess"
+
 PUZZLE_FILE = PROJECT_ROOT / "data" / "lk0_puzzle_benchmark.jsonl"
 RESULTS_ROOT = PROJECT_ROOT / "data" / "results"
 
 VERSION_PATTERN = re.compile(
     r"(?<!\d)v?(\d+)\.(\d+)\.(\d+)(?!\d)",
+    re.IGNORECASE,
+)
+
+STRICT_VERSION_PATTERN = re.compile(
+    r"v?(\d+)\.(\d+)\.(\d+)",
     re.IGNORECASE,
 )
 
@@ -76,14 +88,18 @@ SKIP_DIRECTORY_NAMES = {
 
 
 def sha256_file(path: Path) -> str:
+    """Calculate a file's SHA-256 without loading it all into memory."""
     digest = hashlib.sha256()
+
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
+
     return digest.hexdigest()
 
 
 def git_commit() -> str | None:
+    """Return the current Git commit, if this project is in a Git repository."""
     try:
         result = subprocess.run(
             ["git", "rev-parse", "HEAD"],
@@ -93,64 +109,126 @@ def git_commit() -> str | None:
             check=True,
             timeout=5,
         )
+
         return result.stdout.strip() or None
+
     except (OSError, subprocess.SubprocessError):
         return None
 
 
 def parse_version(path: Path) -> tuple[int, int, int] | None:
+    """Extract a semantic version from a checkpoint filename."""
     match = VERSION_PATTERN.search(path.stem)
+
     if not match:
         return None
+
     return tuple(int(part) for part in match.groups())
 
 
-def discover_latest_checkpoint(explicit_path: Path | None) -> tuple[Path, str]:
-    """
-    Prefer the highest semantic version anywhere in the project, for example:
-    nexmate-0.2.0.npz > nexmate-0.1.3.npz.
+def parse_version_string(value: str) -> tuple[int, int, int] | None:
+    """Parse a complete semantic version such as 0.2.1 or v0.2.1."""
+    match = STRICT_VERSION_PATTERN.fullmatch(value.strip())
 
-    An explicit --model path overrides automatic selection.
-    If no versioned checkpoint exists, fall back to root net.npz with a warning.
+    if not match:
+        return None
+
+    return tuple(int(part) for part in match.groups())
+
+
+def normalize_version_string(value: str) -> str:
+    """Validate and normalize a semantic version to X.Y.Z."""
+    version = parse_version_string(value)
+
+    if version is None:
+        raise ValueError(
+            f"Invalid semantic version {value!r}. "
+            "Expected a version such as 0.2.1."
+        )
+
+    return ".".join(str(part) for part in version)
+
+
+def discover_latest_checkpoint(
+    explicit_path: Path | None,
+) -> tuple[Path, str]:
     """
+    Find the checkpoint to benchmark.
+
+    An explicit --model path takes priority.
+
+    Otherwise, the highest semantic-versioned .npz checkpoint anywhere
+    in the project is selected.
+
+    If no versioned checkpoint exists, root net.npz is accepted as a
+    fallback with a warning. The script never silently creates a random
+    network for benchmarking.
+    """
+
     if explicit_path is not None:
         path = explicit_path.expanduser()
+
         if not path.is_absolute():
             path = PROJECT_ROOT / path
+
         path = path.resolve()
+
         if not path.is_file():
-            raise FileNotFoundError(f"Requested model checkpoint not found: {path}")
+            raise FileNotFoundError(
+                f"Requested model checkpoint not found: {path}"
+            )
+
         version = parse_version(path)
-        label = ".".join(map(str, version)) if version else "explicit-unversioned"
+
+        label = (
+            ".".join(map(str, version))
+            if version
+            else "explicit-unversioned"
+        )
+
         return path, label
 
-    candidates: list[tuple[tuple[int, int, int], Path]] = []
+    candidates: list[
+        tuple[tuple[int, int, int], Path]
+    ] = []
 
     for path in PROJECT_ROOT.rglob("*.npz"):
         try:
             relative_parts = path.relative_to(PROJECT_ROOT).parts
+
         except ValueError:
             continue
 
-        if any(part in SKIP_DIRECTORY_NAMES for part in relative_parts):
+        if any(
+            part in SKIP_DIRECTORY_NAMES
+            for part in relative_parts
+        ):
             continue
 
         version = parse_version(path)
+
         if version is not None and path.is_file():
             candidates.append((version, path.resolve()))
 
     if candidates:
-        # Highest semantic version wins. Stable path order breaks equal-version ties.
-        candidates.sort(key=lambda item: (item[0], str(item[1])))
+        # Highest semantic version wins.
+        # Stable path ordering breaks equal-version ties.
+        candidates.sort(
+            key=lambda item: (item[0], str(item[1]))
+        )
+
         version, selected = candidates[-1]
+
         return selected, ".".join(map(str, version))
 
     fallback = PROJECT_ROOT / "net.npz"
+
     if fallback.is_file():
         print(
             "WARNING: No versioned .npz checkpoints were found. "
             "Falling back to net.npz; this cannot guarantee that it is the newest model."
         )
+
         return fallback.resolve(), "unversioned-net.npz"
 
     raise FileNotFoundError(
@@ -160,7 +238,12 @@ def discover_latest_checkpoint(explicit_path: Path | None) -> tuple[Path, str]:
     )
 
 
-def read_puzzles(path: Path, limit: int | None) -> list[dict[str, Any]]:
+def read_puzzles(
+    path: Path,
+    limit: int | None,
+) -> list[dict[str, Any]]:
+    """Read and minimally validate the generated JSONL puzzle pack."""
+
     if not path.is_file():
         raise FileNotFoundError(
             f"Puzzle pack not found: {path}\n"
@@ -169,12 +252,15 @@ def read_puzzles(path: Path, limit: int | None) -> list[dict[str, Any]]:
         )
 
     puzzles: list[dict[str, Any]] = []
+
     with path.open("r", encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, start=1):
             if not line.strip():
                 continue
+
             try:
                 record = json.loads(line)
+
             except json.JSONDecodeError as exc:
                 raise ValueError(
                     f"Invalid JSON on line {line_number} of {path}: {exc}"
@@ -188,12 +274,15 @@ def read_puzzles(path: Path, limit: int | None) -> list[dict[str, Any]]:
                 "expected_first_move_uci",
                 "benchmark_categories",
             }
+
             missing = required - record.keys()
+
             if missing:
                 raise ValueError(
                     f"Puzzle line {line_number} is missing fields: "
                     f"{', '.join(sorted(missing))}"
                 )
+
             puzzles.append(record)
 
             if limit is not None and len(puzzles) >= limit:
@@ -201,30 +290,46 @@ def read_puzzles(path: Path, limit: int | None) -> list[dict[str, Any]]:
 
     if not puzzles:
         raise ValueError(f"No puzzles were found in {path}.")
+
     return puzzles
 
 
-def fetch_public_lichess_rating(username: str) -> dict[str, Any]:
+def fetch_public_lichess_rating(
+    username: str,
+) -> dict[str, Any]:
     """
-    Public, unauthenticated profile lookup. No token is sent or requested.
+    Retrieve a public, unauthenticated Lichess profile.
+
+    No API token is sent or requested.
     Lichess ratings use Glicko-2, not Elo.
     """
+
     url = f"https://lichess.org/api/user/{username}"
+
     try:
         response = requests.get(
             url,
-            headers={"User-Agent": "LK0-Puzzle-Benchmark/1.0"},
+            headers={
+                "User-Agent": "LK0-Puzzle-Benchmark/1.0"
+            },
             timeout=(5, 12),
         )
+
         response.raise_for_status()
         payload = response.json()
-        blitz = (payload.get("perfs") or {}).get("blitz") or {}
+
+        blitz = (
+            (payload.get("perfs") or {}).get("blitz")
+            or {}
+        )
 
         if not blitz or "rating" not in blitz:
             return {
                 "available": False,
                 "username": username,
-                "reason": "Public profile did not include a Blitz rating.",
+                "reason": (
+                    "Public profile did not include a Blitz rating."
+                ),
             }
 
         return {
@@ -238,92 +343,148 @@ def fetch_public_lichess_rating(username: str) -> dict[str, Any]:
             "time_control": "Blitz",
             "source_url": f"https://lichess.org/@/{username}",
         }
-    except (requests.RequestException, ValueError, TypeError) as exc:
+
+    except (
+        requests.RequestException,
+        ValueError,
+        TypeError,
+    ) as exc:
         return {
             "available": False,
             "username": username,
-            "reason": f"Could not retrieve public Lichess profile: {exc}",
+            "reason": (
+                f"Could not retrieve public Lichess profile: {exc}"
+            ),
         }
 
 
-def version_directory_labels(checkpoint_version: str) -> dict[str, str]:
+def version_directory_labels(
+    checkpoint_version: str,
+    engine_version: str,
+) -> dict[str, str]:
     """
-    Map a checkpoint semantic version X.Y.Z to the requested folder layout:
+    Derive the results directory from the independent model and engine versions.
 
-        X.Y.Z -> model-X/engine-vY/update-Z
+    The checkpoint version determines the model directory:
+        checkpoint 0.2.0 -> model-0
 
-    Examples:
-        0.1.3 -> model-0/engine-v1/update-3
-        1.4.2 -> model-1/engine-v4/update-2
+    The engine version determines the engine and update directories:
+        engine 0.2.1 -> engine-v2/update-1
+
+    Combined example:
+        checkpoint 0.2.0
+        engine 0.2.1
+        -> model-0/engine-v2/update-1
     """
-    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", checkpoint_version)
-    if not match:
-        return {
-            "model_folder": "model-unversioned",
-            "engine_folder": "engine-unversioned",
-            "update_folder": "update-unversioned",
-            "version_path": "model-unversioned/engine-unversioned/update-unversioned",
-            "model_major": "unversioned",
-            "engine_major": "unversioned",
-            "update": "unversioned",
-        }
 
-    model_major, engine_major, update = match.groups()
-    model_folder = f"model-{int(model_major)}"
-    engine_folder = f"engine-v{int(engine_major)}"
-    update_folder = f"update-{int(update)}"
+    checkpoint_parts = parse_version_string(checkpoint_version)
+    engine_parts = parse_version_string(engine_version)
+
+    if checkpoint_parts is None:
+        model_folder = "model-unversioned"
+        model_major = "unversioned"
+
+    else:
+        model_major = str(checkpoint_parts[0])
+        model_folder = f"model-{int(model_major)}"
+
+    if engine_parts is None:
+        engine_folder = "engine-unversioned"
+        update_folder = "update-unversioned"
+        engine_major = "unversioned"
+        update = "unversioned"
+
+    else:
+        # The second semantic component represents the engine generation.
+        # The third semantic component represents the engine update.
+        engine_major = str(engine_parts[1])
+        update = str(engine_parts[2])
+
+        engine_folder = f"engine-v{int(engine_major)}"
+        update_folder = f"update-{int(update)}"
+
+    version_path = (
+        f"{model_folder}/{engine_folder}/{update_folder}"
+    )
 
     return {
         "model_folder": model_folder,
         "engine_folder": engine_folder,
         "update_folder": update_folder,
-        "version_path": f"{model_folder}/{engine_folder}/{update_folder}",
-        "model_major": str(int(model_major)),
-        "engine_major": str(int(engine_major)),
-        "update": str(int(update)),
+        "version_path": version_path,
+        "model_major": model_major,
+        "engine_major": engine_major,
+        "update": update,
     }
 
 
-def new_run_directory(checkpoint_version: str) -> tuple[Path, dict[str, str]]:
+def new_run_directory(
+    checkpoint_version: str,
+    engine_version: str,
+) -> tuple[Path, dict[str, str]]:
     """
-    Create a run folder using the selected checkpoint's semantic version.
+    Create a timestamped run directory without overwriting previous results.
 
-    The date uses DD-MM-YYYY. If multiple runs occur on the same day, suffixes
-    -02, -03, etc. preserve all prior results without overwriting them.
+    Directory layout is derived from both independent versions.
+    Runs on the same day receive suffixes -02, -03, etc.
     """
-    labels = version_directory_labels(checkpoint_version)
+
+    labels = version_directory_labels(
+        checkpoint_version,
+        engine_version,
+    )
+
     version_root = (
         RESULTS_ROOT
         / labels["model_folder"]
         / labels["engine_folder"]
         / labels["update_folder"]
     )
-    version_root.mkdir(parents=True, exist_ok=True)
+
+    version_root.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     date_label = datetime.now().strftime("%d-%m-%Y")
+
     candidate = version_root / f"run-{date_label}"
     suffix = 2
+
     while candidate.exists():
-        candidate = version_root / f"run-{date_label}-{suffix:02d}"
+        candidate = (
+            version_root
+            / f"run-{date_label}-{suffix:02d}"
+        )
         suffix += 1
 
-    candidate.mkdir(parents=True)
+    candidate.mkdir()
+
     return candidate, labels
 
 
-def validate_puzzle_position(record: dict[str, Any]) -> tuple[chess.Board, chess.Move]:
+def validate_puzzle_position(
+    record: dict[str, Any],
+) -> tuple[chess.Board, chess.Move]:
+    """Validate a puzzle FEN and its reference first move."""
+
     board = chess.Board(record["position_fen"])
+
     if not board.is_valid():
         raise ValueError(
             f"Puzzle {record['puzzle_id']} has an invalid position."
         )
 
-    expected = chess.Move.from_uci(record["expected_first_move_uci"])
+    expected = chess.Move.from_uci(
+        record["expected_first_move_uci"]
+    )
+
     if expected not in board.legal_moves:
         raise ValueError(
             f"Puzzle {record['puzzle_id']} has an illegal reference move "
             f"{expected.uci()}."
         )
+
     return board, expected
 
 
@@ -334,24 +495,41 @@ def run_one_depth(
     output_dir: Path,
     checkpoint_path: Path,
     checkpoint_version: str,
+    engine_version: str,
 ) -> dict[str, Any]:
+    """Run the full puzzle pack at one search depth."""
+
     rows: list[dict[str, Any]] = []
+
     category_stats: dict[str, dict[str, Any]] = defaultdict(
-        lambda: {"total": 0, "matches": 0, "times": []}
+        lambda: {
+            "total": 0,
+            "matches": 0,
+            "times": [],
+        }
     )
+
     band_stats: dict[str, dict[str, int]] = defaultdict(
-        lambda: {"total": 0, "matches": 0}
+        lambda: {
+            "total": 0,
+            "matches": 0,
+        }
     )
 
     total_matches = 0
     total_errors = 0
     elapsed_values: list[float] = []
 
-    print(f"\n=== Search depth {depth} plies: {len(puzzles)} puzzles ===")
+    print(
+        f"\n=== Search depth {depth} plies: "
+        f"{len(puzzles)} puzzles ==="
+    )
 
     for index, puzzle in enumerate(puzzles, start=1):
         puzzle_id = str(puzzle["puzzle_id"])
-        categories = list(puzzle.get("benchmark_categories", []))
+        categories = list(
+            puzzle.get("benchmark_categories", [])
+        )
         rating_band = str(puzzle["rating_band"])
 
         try:
@@ -359,22 +537,39 @@ def run_one_depth(
             original_fen = board.fen()
 
             started = time.perf_counter()
-            chosen = engine.choose_move(board, model, depth=depth)
+
+            chosen = engine.choose_move(
+                board,
+                model,
+                depth=depth,
+            )
+
             elapsed = time.perf_counter() - started
 
             if board.fen() != original_fen:
-                raise RuntimeError("Engine modified the input board.")
+                raise RuntimeError(
+                    "Engine modified the input board."
+                )
 
-            if chosen is not None and chosen not in board.legal_moves:
+            if (
+                chosen is not None
+                and chosen not in board.legal_moves
+            ):
                 raise RuntimeError(
                     f"Engine returned illegal move {chosen.uci()}."
                 )
 
-            chosen_uci = chosen.uci() if chosen is not None else ""
+            chosen_uci = (
+                chosen.uci()
+                if chosen is not None
+                else ""
+            )
+
             match = chosen == expected
 
             total_matches += int(match)
             elapsed_values.append(elapsed)
+
             band_stats[rating_band]["total"] += 1
             band_stats[rating_band]["matches"] += int(match)
 
@@ -395,58 +590,85 @@ def run_one_depth(
                 "time_ms": round(elapsed * 1000, 3),
                 "popularity": puzzle.get("popularity"),
                 "nb_plays": puzzle.get("nb_plays"),
-                "lichess_puzzle_url": puzzle.get("lichess_puzzle_url"),
+                "lichess_puzzle_url": puzzle.get(
+                    "lichess_puzzle_url"
+                ),
                 "error": "",
             })
 
         except Exception as exc:
             total_errors += 1
+
             rows.append({
                 "puzzle_id": puzzle_id,
                 "rating": puzzle.get("rating"),
                 "rating_band": rating_band,
                 "categories": " ".join(categories),
                 "engine_move_uci": "",
-                "reference_move_uci": puzzle.get("expected_first_move_uci", ""),
+                "reference_move_uci": puzzle.get(
+                    "expected_first_move_uci",
+                    "",
+                ),
                 "reference_mainline_match": False,
                 "time_ms": "",
                 "popularity": puzzle.get("popularity"),
                 "nb_plays": puzzle.get("nb_plays"),
-                "lichess_puzzle_url": puzzle.get("lichess_puzzle_url"),
+                "lichess_puzzle_url": puzzle.get(
+                    "lichess_puzzle_url"
+                ),
                 "error": f"{type(exc).__name__}: {exc}",
             })
 
         if index % 10 == 0 or index == len(puzzles):
-            current_matches = total_matches
             print(
                 f"Depth {depth}: {index}/{len(puzzles)} | "
-                f"reference matches {current_matches} | errors {total_errors}"
+                f"reference matches {total_matches} | "
+                f"errors {total_errors}"
             )
 
-    csv_path = output_dir / "lk0_puzzle_benchmark_results.csv"
+    csv_path = (
+        output_dir / "lk0_puzzle_benchmark_results.csv"
+    )
+
     fieldnames = list(rows[0].keys())
-    with csv_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+
+    with csv_path.open(
+        "w",
+        encoding="utf-8",
+        newline="",
+    ) as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=fieldnames,
+        )
         writer.writeheader()
         writer.writerows(rows)
 
     evaluated = len(rows) - total_errors
+
     summary: dict[str, Any] = {
-        "depth_plies": depth,
+        "engine_version": engine_version,
         "checkpoint_path": str(checkpoint_path),
         "checkpoint_version": checkpoint_version,
+        "depth_plies": depth,
         "puzzles_requested": len(puzzles),
         "puzzles_evaluated": evaluated,
         "puzzle_errors": total_errors,
         "reference_first_move_matches": total_matches,
         "reference_first_move_match_rate": (
-            total_matches / evaluated if evaluated else None
+            total_matches / evaluated
+            if evaluated
+            else None
         ),
         "mean_time_ms": (
-            statistics.mean(elapsed_values) * 1000 if elapsed_values else None
+            statistics.mean(elapsed_values) * 1000
+            if elapsed_values
+            else None
         ),
         "median_time_ms": (
-            statistics.median(elapsed_values) * 1000 if elapsed_values else None
+            statistics.median(elapsed_values) * 1000
+            if elapsed_values
+            else None
         ),
         "categories": {},
         "rating_bands": {},
@@ -456,34 +678,53 @@ def run_one_depth(
             "alternative valid solutions may exist."
         ),
         "puzzle_elo_warning": (
-            "Puzzle ratings and reference-move match rates do not directly estimate "
-            "chess-player Elo."
+            "Puzzle ratings and reference-move match rates do not directly "
+            "estimate chess-player Elo."
         ),
     }
 
     for category, stats in sorted(category_stats.items()):
         count = stats["total"]
+
         summary["categories"][category] = {
             "total": count,
             "matches": stats["matches"],
-            "match_rate": stats["matches"] / count if count else None,
+            "match_rate": (
+                stats["matches"] / count
+                if count
+                else None
+            ),
             "mean_time_ms": (
                 statistics.mean(stats["times"]) * 1000
-                if stats["times"] else None
+                if stats["times"]
+                else None
             ),
         }
 
     for band, stats in sorted(band_stats.items()):
         count = stats["total"]
+
         summary["rating_bands"][band] = {
             "total": count,
             "matches": stats["matches"],
-            "match_rate": stats["matches"] / count if count else None,
+            "match_rate": (
+                stats["matches"] / count
+                if count
+                else None
+            ),
         }
 
-    summary_path = output_dir / "lk0_puzzle_benchmark_results_summary.json"
+    summary_path = (
+        output_dir
+        / "lk0_puzzle_benchmark_results_summary.json"
+    )
+
     summary_path.write_text(
-        json.dumps(summary, indent=2, ensure_ascii=False) + "\n",
+        json.dumps(
+            summary,
+            indent=2,
+            ensure_ascii=False,
+        ) + "\n",
         encoding="utf-8",
     )
 
@@ -495,12 +736,18 @@ def run_one_depth(
     }
 
 
-def build_comparisons(depth_results: dict[int, dict[str, Any]]) -> dict[str, Any]:
+def build_comparisons(
+    depth_results: dict[int, dict[str, Any]],
+) -> dict[str, Any]:
+    """Compare move selection across search depths."""
+
     comparisons: dict[str, Any] = {}
+
     if not depth_results:
         return comparisons
 
     baseline_depth = min(depth_results)
+
     baseline_rows = {
         row["puzzle_id"]: row
         for row in depth_results[baseline_depth]["rows"]
@@ -517,7 +764,11 @@ def build_comparisons(depth_results: dict[int, dict[str, Any]]) -> dict[str, Any
             if not row["error"]
         }
 
-        compared_ids = set(baseline_rows) & set(current_rows)
+        compared_ids = (
+            set(baseline_rows)
+            & set(current_rows)
+        )
+
         changed_moves = 0
         changed_to_match = 0
         changed_away_from_match = 0
@@ -526,7 +777,10 @@ def build_comparisons(depth_results: dict[int, dict[str, Any]]) -> dict[str, Any
             base = baseline_rows[puzzle_id]
             current = current_rows[puzzle_id]
 
-            if base["engine_move_uci"] != current["engine_move_uci"]:
+            if (
+                base["engine_move_uci"]
+                != current["engine_move_uci"]
+            ):
                 changed_moves += 1
 
             if (
@@ -541,18 +795,29 @@ def build_comparisons(depth_results: dict[int, dict[str, Any]]) -> dict[str, Any
             ):
                 changed_away_from_match += 1
 
+        baseline_rate = (
+            depth_results[baseline_depth]["summary"]
+            ["reference_first_move_match_rate"]
+        )
+
+        current_rate = (
+            result["summary"]
+            ["reference_first_move_match_rate"]
+        )
+
         comparisons[str(depth)] = {
             "compared_to_depth": baseline_depth,
             "puzzles_compared": len(compared_ids),
             "engine_move_changed_count": changed_moves,
             "reference_match_improved_count": changed_to_match,
-            "reference_match_regressed_count": changed_away_from_match,
+            "reference_match_regressed_count": (
+                changed_away_from_match
+            ),
             "match_rate_delta": (
-                result["summary"]["reference_first_move_match_rate"]
-                - depth_results[baseline_depth]["summary"]["reference_first_move_match_rate"]
+                current_rate - baseline_rate
                 if (
-                    result["summary"]["reference_first_move_match_rate"] is not None
-                    and depth_results[baseline_depth]["summary"]["reference_first_move_match_rate"] is not None
+                    current_rate is not None
+                    and baseline_rate is not None
                 )
                 else None
             ),
@@ -568,6 +833,7 @@ def write_markdown_report(
     path: Path,
     run_id: str,
     engine_version: str,
+    version_path: str,
     checkpoint_path: Path,
     checkpoint_version: str,
     checkpoint_hash: str,
@@ -576,17 +842,20 @@ def write_markdown_report(
     comparisons: dict[str, Any],
     puzzle_count: int,
 ) -> None:
+    """Write the human-readable benchmark report."""
+
     lines = [
         "# LK0 Automated Puzzle Benchmark",
         "",
         f"- Run: `{run_id}`",
-        f"- Engine label: `{engine_version}`",
-        f"- Checkpoint: `{checkpoint_path}`",
+        f"- Engine version: `{engine_version}`",
         f"- Checkpoint version: `{checkpoint_version}`",
+        f"- Results directory: `{version_path}`",
+        f"- Checkpoint: `{checkpoint_path}`",
         f"- Checkpoint SHA-256: `{checkpoint_hash}`",
         f"- Puzzle count: `{puzzle_count}`",
         "",
-        "## Playing-strength estimate",
+        "## Playing-strength reference",
         "",
     ]
 
@@ -600,18 +869,29 @@ def write_markdown_report(
             "Lichess uses Glicko-2. This is the account's actual online rating, "
             "not an Elo estimate inferred from puzzle accuracy.",
         ])
+
         if lichess_rating.get("rating_deviation") is not None:
             lines.append(
-                f"- Lichess rating deviation: {lichess_rating['rating_deviation']}"
+                f"- Lichess rating deviation: "
+                f"{lichess_rating['rating_deviation']}"
             )
+
         if lichess_rating.get("games") is not None:
             lines.append(
-                f"- Lichess Blitz games recorded: {lichess_rating['games']}"
+                f"- Lichess Blitz games recorded: "
+                f"{lichess_rating['games']}"
             )
+
     else:
         lines.extend([
             "Current Lichess rating: **unavailable**.",
-            f"Reason: {lichess_rating.get('reason', 'No profile data returned.')}",
+            (
+                "Reason: "
+                + lichess_rating.get(
+                    "reason",
+                    "No profile data returned.",
+                )
+            ),
         ])
 
     lines.extend([
@@ -628,19 +908,36 @@ def write_markdown_report(
     ])
 
     for depth, result in sorted(depth_results.items()):
-        s = result["summary"]
-        rate = s["reference_first_move_match_rate"]
-        rate_text = f"{rate:.1%}" if rate is not None else "n/a"
+        summary = result["summary"]
+
+        rate = summary["reference_first_move_match_rate"]
+
+        rate_text = (
+            f"{rate:.1%}"
+            if rate is not None
+            else "n/a"
+        )
+
         mean_text = (
-            f"{s['mean_time_ms']:.1f}" if s["mean_time_ms"] is not None else "n/a"
+            f"{summary['mean_time_ms']:.1f}"
+            if summary["mean_time_ms"] is not None
+            else "n/a"
         )
+
         median_text = (
-            f"{s['median_time_ms']:.1f}" if s["median_time_ms"] is not None else "n/a"
+            f"{summary['median_time_ms']:.1f}"
+            if summary["median_time_ms"] is not None
+            else "n/a"
         )
+
         lines.append(
-            f"| {depth} | {s['puzzles_evaluated']} | "
-            f"{s['reference_first_move_matches']} | {rate_text} | "
-            f"{mean_text} | {median_text} | {s['puzzle_errors']} |"
+            f"| {depth} | "
+            f"{summary['puzzles_evaluated']} | "
+            f"{summary['reference_first_move_matches']} | "
+            f"{rate_text} | "
+            f"{mean_text} | "
+            f"{median_text} | "
+            f"{summary['puzzle_errors']} |"
         )
 
     lines.extend([
@@ -654,17 +951,31 @@ def write_markdown_report(
             "| Depth | Puzzles compared | Moves changed vs baseline | Match gains | Match losses | Match-rate delta |",
             "|---:|---:|---:|---:|---:|---:|",
         ])
-        for depth, data in comparisons["depth_comparisons"].items():
+
+        for depth, data in comparisons[
+            "depth_comparisons"
+        ].items():
             delta = data["match_rate_delta"]
-            delta_text = f"{delta:+.1%}" if delta is not None else "n/a"
+
+            delta_text = (
+                f"{delta:+.1%}"
+                if delta is not None
+                else "n/a"
+            )
+
             lines.append(
-                f"| {depth} | {data['puzzles_compared']} | "
+                f"| {depth} | "
+                f"{data['puzzles_compared']} | "
                 f"{data['engine_move_changed_count']} | "
                 f"{data['reference_match_improved_count']} | "
-                f"{data['reference_match_regressed_count']} | {delta_text} |"
+                f"{data['reference_match_regressed_count']} | "
+                f"{delta_text} |"
             )
+
     else:
-        lines.append("Only one depth was run; no depth comparison is available.")
+        lines.append(
+            "Only one depth was run; no depth comparison is available."
+        )
 
     lines.extend([
         "",
@@ -677,13 +988,21 @@ def write_markdown_report(
         "",
     ])
 
-    path.write_text("\n".join(lines), encoding="utf-8")
+    path.write_text(
+        "\n".join(lines),
+        encoding="utf-8",
+    )
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments."""
+
     parser = argparse.ArgumentParser(
-        description="Run LK0's versioned multi-depth puzzle benchmark suite."
+        description=(
+            "Run LK0's versioned multi-depth puzzle benchmark suite."
+        )
     )
+
     parser.add_argument(
         "--depths",
         nargs="+",
@@ -691,51 +1010,109 @@ def parse_args() -> argparse.Namespace:
         default=list(DEFAULT_DEPTHS),
         help="Search depths in plies (default: 3 4 5).",
     )
+
     parser.add_argument(
         "--limit",
         type=int,
         default=None,
-        help="Optional puzzle limit for a smoke test; omit for the full pack.",
+        help=(
+            "Optional puzzle limit for a smoke test; "
+            "omit for the full pack."
+        ),
     )
+
     parser.add_argument(
         "--model",
         type=Path,
         default=None,
-        help="Optional explicit checkpoint path. Otherwise the highest semantic version wins.",
+        help=(
+            "Optional explicit checkpoint path. "
+            "Otherwise the highest semantic version wins."
+        ),
     )
+
+    parser.add_argument(
+        "--engine-version",
+        type=str,
+        default=DEFAULT_ENGINE_VERSION,
+        help=(
+            "LK0 engine semantic version, separate from the model "
+            "checkpoint version (default: 0.2.1)."
+        ),
+    )
+
     parser.add_argument(
         "--lichess-user",
         default=DEFAULT_LICHESS_USER,
-        help="Public Lichess username for current Blitz rating lookup (no token used).",
+        help=(
+            "Public Lichess username for current Blitz rating lookup "
+            "(no token used)."
+        ),
     )
+
     parser.add_argument(
         "--skip-lichess-rating",
         action="store_true",
-        help="Skip the optional public Lichess profile lookup.",
+        help=(
+            "Skip the optional public Lichess profile lookup."
+        ),
     )
+
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
 
-    depths = sorted(set(args.depths))
-    if not depths or any(depth < 1 for depth in depths):
-        raise SystemExit("All search depths must be positive integers.")
-    if args.limit is not None and args.limit < 1:
-        raise SystemExit("--limit must be positive.")
+    try:
+        engine_version = normalize_version_string(
+            args.engine_version
+        )
 
-    checkpoint_path, checkpoint_version = discover_latest_checkpoint(args.model)
-    puzzle_records = read_puzzles(PUZZLE_FILE, args.limit)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+
+    depths = sorted(set(args.depths))
+
+    if not depths or any(depth < 1 for depth in depths):
+        raise SystemExit(
+            "All search depths must be positive integers."
+        )
+
+    if args.limit is not None and args.limit < 1:
+        raise SystemExit(
+            "--limit must be positive."
+        )
+
+    checkpoint_path, checkpoint_version = (
+        discover_latest_checkpoint(args.model)
+    )
+
+    puzzle_records = read_puzzles(
+        PUZZLE_FILE,
+        args.limit,
+    )
+
+    version_labels = version_directory_labels(
+        checkpoint_version,
+        engine_version,
+    )
 
     print(f"Project: {PROJECT_ROOT}")
     print(f"Puzzle pack: {PUZZLE_FILE}")
     print(f"Puzzles loaded: {len(puzzle_records)}")
     print(f"Selected checkpoint: {checkpoint_path}")
-    print(f"Detected checkpoint version: {checkpoint_version}")
-    print(f"Search depths: {', '.join(map(str, depths))}")
+    print(f"Checkpoint version: {checkpoint_version}")
+    print(f"Engine version: {engine_version}")
+    print(
+        f"Results directory: {version_labels['version_path']}"
+    )
+    print(
+        f"Search depths: {', '.join(map(str, depths))}"
+    )
 
-    # Verify checkpoint integrity and load it once; no weights are printed or uploaded.
+    # Verify checkpoint integrity and load it once.
+    # No model weights are printed or uploaded.
     checkpoint_hash = sha256_file(checkpoint_path)
     model = net.load(checkpoint_path)
 
@@ -743,36 +1120,53 @@ def main() -> int:
         lichess_rating = {
             "available": False,
             "username": args.lichess_user,
-            "reason": "Lookup disabled by --skip-lichess-rating.",
+            "reason": (
+                "Lookup disabled by --skip-lichess-rating."
+            ),
         }
-    else:
-        print(f"Checking public Lichess Blitz rating for {args.lichess_user}...")
-        lichess_rating = fetch_public_lichess_rating(args.lichess_user)
 
-    run_dir, version_labels = new_run_directory(checkpoint_version)
+    else:
+        print(
+            f"Checking public Lichess Blitz rating "
+            f"for {args.lichess_user}..."
+        )
+
+        lichess_rating = fetch_public_lichess_rating(
+            args.lichess_user
+        )
+
+    run_dir, version_labels = new_run_directory(
+        checkpoint_version,
+        engine_version,
+    )
+
     run_id = run_dir.name
 
     metadata = {
         "run_id": run_id,
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(
+            timezone.utc
+        ).isoformat(),
         "project_root": str(PROJECT_ROOT),
         "version_directory": version_labels["version_path"],
         "model_major": version_labels["model_major"],
         "engine_major": version_labels["engine_major"],
         "update_number": version_labels["update"],
+        "engine_version": engine_version,
+        "checkpoint_version": checkpoint_version,
         "git_commit": git_commit(),
         "python_version": sys.version,
-        "python_chess_version": getattr(chess, "__version__", "unknown"),
+        "python_chess_version": getattr(
+            chess,
+            "__version__",
+            "unknown",
+        ),
         "checkpoint_path": str(checkpoint_path),
-        "checkpoint_version": checkpoint_version,
         "checkpoint_sha256": checkpoint_hash,
         "engine_py_sha256": (
             sha256_file(PROJECT_ROOT / "engine.py")
-            if (PROJECT_ROOT / "engine.py").is_file() else None
-        ),
-        "net_py_sha256": (
-            sha256_file(PROJECT_ROOT / "net.py")
-            if (PROJECT_ROOT / "net.py").is_file() else None
+            if (PROJECT_ROOT / "engine.py").is_file()
+            else None
         ),
         "puzzle_pack_path": str(PUZZLE_FILE),
         "puzzle_pack_sha256": sha256_file(PUZZLE_FILE),
@@ -780,11 +1174,19 @@ def main() -> int:
         "depths": depths,
         "lichess_public_rating": lichess_rating,
         "model_data_policy": (
-            "Checkpoint is loaded locally. No weights or credentials are uploaded."
+            "Checkpoint is loaded locally. "
+            "No weights or credentials are uploaded."
         ),
     }
-    (run_dir / "run_metadata.json").write_text(
-        json.dumps(metadata, indent=2, ensure_ascii=False) + "\n",
+
+    metadata_path = run_dir / "run_metadata.json"
+
+    metadata_path.write_text(
+        json.dumps(
+            metadata,
+            indent=2,
+            ensure_ascii=False,
+        ) + "\n",
         encoding="utf-8",
     )
 
@@ -801,16 +1203,21 @@ def main() -> int:
             output_dir=depth_dir,
             checkpoint_path=checkpoint_path,
             checkpoint_version=checkpoint_version,
+            engine_version=engine_version,
         )
 
     comparisons = build_comparisons(depth_results)
 
     combined = {
         "run_metadata": metadata,
+        "engine_version": engine_version,
+        "checkpoint_version": checkpoint_version,
         "puzzle_count": len(puzzle_records),
         "depth_results": {
             str(depth): result["summary"]
-            for depth, result in sorted(depth_results.items())
+            for depth, result in sorted(
+                depth_results.items()
+            )
         },
         "depth_comparisons": comparisons,
         "player_rating_interpretation": {
@@ -825,16 +1232,23 @@ def main() -> int:
     }
 
     combined_path = run_dir / "combined_summary.json"
+
     combined_path.write_text(
-        json.dumps(combined, indent=2, ensure_ascii=False) + "\n",
+        json.dumps(
+            combined,
+            indent=2,
+            ensure_ascii=False,
+        ) + "\n",
         encoding="utf-8",
     )
 
     report_path = run_dir / "benchmark_report.md"
+
     write_markdown_report(
         path=report_path,
         run_id=run_id,
-        engine_version=version_labels["version_path"],
+        engine_version=engine_version,
+        version_path=version_labels["version_path"],
         checkpoint_path=checkpoint_path,
         checkpoint_version=checkpoint_version,
         checkpoint_hash=checkpoint_hash,
@@ -845,28 +1259,47 @@ def main() -> int:
     )
 
     print("\n=== LK0 benchmark suite complete ===")
+    print(f"Engine version: {engine_version}")
+    print(f"Checkpoint version: {checkpoint_version}")
     print(f"Run folder: {run_dir}")
     print(f"Combined summary: {combined_path}")
     print(f"Markdown report: {report_path}")
 
     for depth, result in sorted(depth_results.items()):
         summary = result["summary"]
+
         rate = summary["reference_first_move_match_rate"]
-        rate_text = f"{rate:.1%}" if rate is not None else "n/a"
+
+        rate_text = (
+            f"{rate:.1%}"
+            if rate is not None
+            else "n/a"
+        )
+
         mean_ms = summary["mean_time_ms"]
-        mean_text = f"{mean_ms:.1f} ms" if mean_ms is not None else "n/a"
+
+        mean_text = (
+            f"{mean_ms:.1f} ms"
+            if mean_ms is not None
+            else "n/a"
+        )
+
         print(
             f"Depth {depth}: "
             f"{summary['reference_first_move_matches']}/"
-            f"{summary['puzzles_evaluated']} ({rate_text}), "
-            f"mean {mean_text}, errors {summary['puzzle_errors']}"
+            f"{summary['puzzles_evaluated']} "
+            f"({rate_text}), "
+            f"mean {mean_text}, "
+            f"errors {summary['puzzle_errors']}"
         )
 
     if lichess_rating.get("available"):
         print(
-            f"Current Lichess Blitz rating: {lichess_rating['rating']} "
+            f"Current Lichess Blitz rating: "
+            f"{lichess_rating['rating']} "
             "(Glicko-2; not a puzzle-derived Elo estimate)."
         )
+
     else:
         print(
             "Current Lichess rating unavailable. "
@@ -879,6 +1312,10 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
+
     except KeyboardInterrupt:
-        print("\nBenchmark interrupted. Completed depth folders are retained.")
+        print(
+            "\nBenchmark interrupted. "
+            "Completed depth folders are retained."
+        )
         raise SystemExit(130)

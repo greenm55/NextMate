@@ -1,4 +1,4 @@
-
+import json
 import math
 import unittest
 from unittest.mock import patch
@@ -198,6 +198,219 @@ class SearchTests(unittest.TestCase):
         )
 
         self.assertIsInstance(score, (int, float))
+
+
+class SearchInstrumentationTests(unittest.TestCase):
+
+    def test_choose_move_collects_search_statistics(self):
+        board = chess.Board()
+        stats = engine.SearchStats()
+
+        move = engine.choose_move(
+            board,
+            net.Net(),
+            depth=2,
+            stats=stats,
+        )
+
+        self.assertIsNotNone(move)
+        self.assertIn(move, board.legal_moves)
+
+        self.assertEqual(stats.completed_depth, 2)
+        self.assertEqual(
+            [entry.depth for entry in stats.depths],
+            [1, 2],
+        )
+
+        self.assertGreater(stats.nodes, 0)
+        self.assertGreater(stats.quiescence_nodes, 0)
+        self.assertGreater(stats.tt_probes, 0)
+        self.assertGreater(stats.total_nodes, 0)
+
+        self.assertGreaterEqual(stats.elapsed_seconds, 0)
+        self.assertGreaterEqual(stats.nodes_per_second, 0)
+
+        self.assertEqual(stats.best_move, move)
+        self.assertIsNotNone(stats.score)
+
+    def test_statistics_include_per_depth_node_counts(self):
+        stats = engine.SearchStats()
+
+        engine.choose_move(
+            chess.Board(),
+            net.Net(),
+            depth=3,
+            stats=stats,
+        )
+
+        self.assertEqual(len(stats.depths), 3)
+
+        for entry in stats.depths:
+            self.assertGreater(entry.nodes, 0)
+            self.assertGreaterEqual(entry.quiescence_nodes, 0)
+            self.assertGreater(entry.total_nodes, 0)
+            self.assertGreaterEqual(entry.elapsed_seconds, 0)
+
+    def test_instrumentation_does_not_change_selected_move(self):
+        model = net.Net()
+
+        normal_move = engine.choose_move(
+            chess.Board(),
+            model,
+            depth=2,
+        )
+
+        stats = engine.SearchStats()
+
+        measured_move = engine.choose_move(
+            chess.Board(),
+            model,
+            depth=2,
+            stats=stats,
+        )
+
+        self.assertEqual(normal_move, measured_move)
+
+    def test_statistics_are_reset_between_searches(self):
+        stats = engine.SearchStats()
+
+        engine.choose_move(
+            chess.Board(),
+            net.Net(),
+            depth=2,
+            stats=stats,
+        )
+
+        self.assertEqual(stats.completed_depth, 2)
+        self.assertEqual(len(stats.depths), 2)
+
+        engine.choose_move(
+            chess.Board(),
+            net.Net(),
+            depth=1,
+            stats=stats,
+        )
+
+        self.assertEqual(stats.completed_depth, 1)
+        self.assertEqual(len(stats.depths), 1)
+        self.assertEqual(stats.depths[0].depth, 1)
+
+    def test_transposition_table_exact_hit_is_counted_correctly(self):
+        board = chess.Board()
+        move = chess.Move.from_uci("e2e4")
+
+        table = {
+            board.fen(): engine._TTEntry(
+                depth=1,
+                score=0.0,
+                flag=engine._EXACT,
+                best_move=move,
+            )
+        }
+
+        stats = engine.SearchStats()
+
+        score = engine.search(
+            board,
+            1,
+            -math.inf,
+            math.inf,
+            net.Net(),
+            table,
+            stats,
+        )
+
+        self.assertEqual(score, 0.0)
+        self.assertEqual(stats.nodes, 1)
+        self.assertEqual(stats.tt_probes, 1)
+        self.assertEqual(stats.tt_hits, 1)
+        self.assertEqual(stats.tt_cutoffs, 1)
+        self.assertEqual(stats.tt_move_order_hits, 0)
+
+    def test_transposition_table_move_is_counted_when_used_for_ordering(self):
+        board = chess.Board()
+        move = chess.Move.from_uci("e2e4")
+
+        table = {
+            board.fen(): engine._TTEntry(
+                depth=0,
+                score=0.0,
+                flag=engine._EXACT,
+                best_move=move,
+            )
+        }
+
+        stats = engine.SearchStats()
+
+        engine.search(
+            board,
+            1,
+            -math.inf,
+            math.inf,
+            net.Net(),
+            table,
+            stats,
+        )
+
+        self.assertEqual(stats.tt_hits, 1)
+        self.assertEqual(stats.tt_cutoffs, 0)
+        self.assertEqual(stats.tt_move_order_hits, 1)
+
+    def test_statistics_can_be_converted_to_json(self):
+        stats = engine.SearchStats()
+
+        engine.choose_move(
+            chess.Board(),
+            net.Net(),
+            depth=1,
+            stats=stats,
+        )
+
+        serialized = json.dumps(stats.as_dict())
+
+        self.assertIsInstance(serialized, str)
+        self.assertIn('"completed_depth": 1', serialized)
+
+    def test_normal_search_does_not_enter_instrumented_path(self):
+        board = chess.Board()
+
+        with patch.object(
+            engine,
+            "_search_instrumented",
+            side_effect=AssertionError(
+                "Normal search entered the instrumented path."
+            ),
+        ):
+            move = engine.choose_move(
+                board,
+                net.Net(),
+                depth=2,
+            )
+
+        self.assertIsNotNone(move)
+        self.assertIn(move, board.legal_moves)
+
+    def test_instrumented_search_does_not_enter_normal_path(self):
+        board = chess.Board()
+        stats = engine.SearchStats()
+
+        with patch.object(
+            engine,
+            "_search_plain",
+            side_effect=AssertionError(
+                "Instrumented search entered the normal path."
+            ),
+        ):
+            move = engine.choose_move(
+                board,
+                net.Net(),
+                depth=2,
+                stats=stats,
+            )
+
+        self.assertIsNotNone(move)
+        self.assertIn(move, board.legal_moves)
+        self.assertEqual(stats.completed_depth, 2)
 
 
 if __name__ == "__main__":
