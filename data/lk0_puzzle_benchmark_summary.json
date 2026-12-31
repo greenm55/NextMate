@@ -1,0 +1,932 @@
+{
+  "benchmark_name": "LK0 Lichess Puzzle Benchmark",
+  "generated_at_utc": "2026-12-31T19:08:45.972814+00:00",
+  "source_url": "https://database.lichess.org/lichess_db_puzzle.csv.zst",
+  "source_page": "https://database.lichess.org/",
+  "source_metadata": {
+    "source_url": "https://database.lichess.org/lichess_db_puzzle.csv.zst",
+    "downloaded_at_utc": "2026-12-31T18:59:17.652577+00:00",
+    "last_modified": "Tue, 01 Dec 2026 20:55:29 GMT",
+    "etag": "\"6b0f3441-128994a6\"",
+    "content_length_bytes": 311006374
+  },
+  "license": "CC0-1.0",
+  "rating_range_inclusive": [
+    399,
+    3320
+  ],
+  "rating_band_width": 100,
+  "rating_band_convention": "399-499, then 500-599 through 3200-3299, and final partial band 3300-3320.",
+  "puzzles_requested_per_category_per_band": 3,
+  "source_rows_scanned": 6217718,
+  "source_rows_in_rating_range": 6217718,
+  "valid_tagged_rows_in_rating_range": 5481833,
+  "unique_puzzles_selected": 294,
+  "category_descriptions": {
+    "forced_mate": "Lichess puzzles tagged mateIn1 through mateIn5. The precise mate length remains in the original theme tags.",
+    "tactical_motifs": "Lichess-tagged tactical motifs such as forks, pins, skewers, discovered attacks, sacrifices, deflections, and related themes.",
+    "checkmate_patterns": "Named Lichess mating-pattern themes such as back-rank, smothered, Arabian, Anastasia, Boden, and other named mates.",
+    "endgame_positions": "Puzzles tagged endgame by Lichess, including endgame subtypes. These are endgame puzzles, not necessarily composed endgame studies.",
+    "defensive_puzzles": "Puzzles tagged defensiveMove or equality: find a defensive resource or preserve equality."
+  },
+  "coverage": {
+    "399-499": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 101659
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 27896
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 44767
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 66138
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 17
+      }
+    },
+    "500-599": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 125232
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 46771
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 46564
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 76768
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 95
+      }
+    },
+    "600-699": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 138815
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 70935
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 42974
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 96715
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 370
+      }
+    },
+    "700-799": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 147179
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 89378
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 35985
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 110225
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 879
+      }
+    },
+    "800-899": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 199531
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 152113
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 46793
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 179535
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 2124
+      }
+    },
+    "900-999": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 265887
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 236079
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 55665
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 260553
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 4923
+      }
+    },
+    "1000-1099": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 176376
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 200422
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 37011
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 194648
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 6515
+      }
+    },
+    "1100-1199": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 216726
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 288952
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 42472
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 273173
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 11208
+      }
+    },
+    "1200-1299": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 123986
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 200931
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 23966
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 178033
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 10519
+      }
+    },
+    "1300-1399": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 116402
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 227366
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 24120
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 189532
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 13401
+      }
+    },
+    "1400-1499": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 96062
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 214024
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 18920
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 176963
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 15005
+      }
+    },
+    "1500-1599": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 69784
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 206348
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 13112
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 161291
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 17585
+      }
+    },
+    "1600-1699": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 59075
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 206598
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 10870
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 160315
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 21328
+      }
+    },
+    "1700-1799": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 43680
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 179664
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 8070
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 142240
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 23105
+      }
+    },
+    "1800-1899": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 31857
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 160271
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 5975
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 127999
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 25251
+      }
+    },
+    "1900-1999": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 25473
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 168371
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 4780
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 136453
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 31325
+      }
+    },
+    "2000-2099": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 16883
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 149118
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 3218
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 122481
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 32013
+      }
+    },
+    "2100-2199": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 8780
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 123447
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 1645
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 106476
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 33340
+      }
+    },
+    "2200-2299": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 6409
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 109366
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 1198
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 92247
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 29712
+      }
+    },
+    "2300-2399": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 3444
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 89954
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 665
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 77637
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 27692
+      }
+    },
+    "2400-2499": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 1922
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 71564
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 360
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 62889
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 24307
+      }
+    },
+    "2500-2599": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 862
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 49109
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 181
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 43250
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 17941
+      }
+    },
+    "2600-2699": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 447
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 43865
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 85
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 39280
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 16767
+      }
+    },
+    "2700-2799": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 252
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 39764
+      },
+      "checkmate_patterns": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 53
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 34690
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 15686
+      }
+    },
+    "2800-2899": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 33
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 7820
+      },
+      "checkmate_patterns": {
+        "selected": 2,
+        "requested": 3,
+        "valid_candidates_in_source": 2
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 6871
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 3237
+      }
+    },
+    "2900-2999": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 13
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 4621
+      },
+      "checkmate_patterns": {
+        "selected": 2,
+        "requested": 3,
+        "valid_candidates_in_source": 2
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 3904
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 2018
+      }
+    },
+    "3000-3099": {
+      "forced_mate": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 5
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 1251
+      },
+      "checkmate_patterns": {
+        "selected": 1,
+        "requested": 3,
+        "valid_candidates_in_source": 1
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 935
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 533
+      }
+    },
+    "3100-3199": {
+      "forced_mate": {
+        "selected": 0,
+        "requested": 3,
+        "valid_candidates_in_source": 0
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 183
+      },
+      "checkmate_patterns": {
+        "selected": 0,
+        "requested": 3,
+        "valid_candidates_in_source": 0
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 124
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 72
+      }
+    },
+    "3200-3299": {
+      "forced_mate": {
+        "selected": 0,
+        "requested": 3,
+        "valid_candidates_in_source": 0
+      },
+      "tactical_motifs": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 8
+      },
+      "checkmate_patterns": {
+        "selected": 0,
+        "requested": 3,
+        "valid_candidates_in_source": 0
+      },
+      "endgame_positions": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 6
+      },
+      "defensive_puzzles": {
+        "selected": 3,
+        "requested": 3,
+        "valid_candidates_in_source": 7
+      }
+    },
+    "3300-3320": {
+      "forced_mate": {
+        "selected": 0,
+        "requested": 3,
+        "valid_candidates_in_source": 0
+      },
+      "tactical_motifs": {
+        "selected": 1,
+        "requested": 3,
+        "valid_candidates_in_source": 1
+      },
+      "checkmate_patterns": {
+        "selected": 0,
+        "requested": 3,
+        "valid_candidates_in_source": 0
+      },
+      "endgame_positions": {
+        "selected": 0,
+        "requested": 3,
+        "valid_candidates_in_source": 0
+      },
+      "defensive_puzzles": {
+        "selected": 0,
+        "requested": 3,
+        "valid_candidates_in_source": 0
+      }
+    }
+  },
+  "shortages": [
+    {
+      "rating_band": "2800-2899",
+      "category": "checkmate_patterns",
+      "selected": 2,
+      "requested": 3,
+      "valid_candidates_in_source": 2
+    },
+    {
+      "rating_band": "2900-2999",
+      "category": "checkmate_patterns",
+      "selected": 2,
+      "requested": 3,
+      "valid_candidates_in_source": 2
+    },
+    {
+      "rating_band": "3000-3099",
+      "category": "checkmate_patterns",
+      "selected": 1,
+      "requested": 3,
+      "valid_candidates_in_source": 1
+    },
+    {
+      "rating_band": "3100-3199",
+      "category": "forced_mate",
+      "selected": 0,
+      "requested": 3,
+      "valid_candidates_in_source": 0
+    },
+    {
+      "rating_band": "3100-3199",
+      "category": "checkmate_patterns",
+      "selected": 0,
+      "requested": 3,
+      "valid_candidates_in_source": 0
+    },
+    {
+      "rating_band": "3200-3299",
+      "category": "forced_mate",
+      "selected": 0,
+      "requested": 3,
+      "valid_candidates_in_source": 0
+    },
+    {
+      "rating_band": "3200-3299",
+      "category": "checkmate_patterns",
+      "selected": 0,
+      "requested": 3,
+      "valid_candidates_in_source": 0
+    },
+    {
+      "rating_band": "3300-3320",
+      "category": "forced_mate",
+      "selected": 0,
+      "requested": 3,
+      "valid_candidates_in_source": 0
+    },
+    {
+      "rating_band": "3300-3320",
+      "category": "tactical_motifs",
+      "selected": 1,
+      "requested": 3,
+      "valid_candidates_in_source": 1
+    },
+    {
+      "rating_band": "3300-3320",
+      "category": "checkmate_patterns",
+      "selected": 0,
+      "requested": 3,
+      "valid_candidates_in_source": 0
+    },
+    {
+      "rating_band": "3300-3320",
+      "category": "endgame_positions",
+      "selected": 0,
+      "requested": 3,
+      "valid_candidates_in_source": 0
+    },
+    {
+      "rating_band": "3300-3320",
+      "category": "defensive_puzzles",
+      "selected": 0,
+      "requested": 3,
+      "valid_candidates_in_source": 0
+    }
+  ],
+  "important_rating_note": "These are Lichess puzzle ratings, not player Elo ratings. Puzzle ratings describe the puzzle's estimated difficulty.",
+  "scoring_note": "The solution line is the Lichess reference mainline. A first-move mismatch is a reference-line mismatch, not conclusive proof of an incorrect move: alternative winning moves may exist."
+}

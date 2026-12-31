@@ -3,3 +3,8 @@
 /API.txt
 models/
 *.npz
+engine.py
+/data/lichess_db_puzzle.csv.zst
+__pycache__/
+*.py[cod]
+EOF
